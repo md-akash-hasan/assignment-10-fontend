@@ -1,0 +1,64 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Bus, Layers, Tag } from "lucide-react";
+
+const TicketCart = ({ ticket }) => {
+  const { _id, title, transportType, price, quantity, perks, image } = ticket;
+
+  return (
+    <div className="h-full flex flex-col rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-gray-100 bg-white">
+      {/* Image */}
+      <div className="relative h-48 w-full overflow-hidden">
+        <Image src={image} alt={title} fill className="object-cover" />
+        <span className="absolute top-3 left-3 bg-[#6ac045] text-white text-xs font-semibold px-3 py-1 rounded-full capitalize flex items-center gap-1">
+          <Bus size={14} />
+          {transportType}
+        </span>
+      </div>
+
+      {/* Content */}
+      <div className="p-4 space-y-3  flex flex-col flex-1">
+        <h3 className="text-lg font-semibold text-gray-800 line-clamp-1">
+          {title}
+        </h3>
+
+        <div className="flex items-center justify-between text-sm text-gray-600">
+          <span className="font-bold text-[#6ac045] text-base">
+            ৳{price}{" "}
+            <span className="font-normal text-gray-500 text-xs">/ unit</span>
+          </span>
+          <span className="flex items-center gap-1">
+            <Layers size={14} />
+            Qty: {quantity}
+          </span>
+        </div>
+
+        {/* Perks - এখন পুরো বাকি space নেবে এবং button নিচে push করবে */}
+        <div className="flex-1">
+          {perks?.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {perks.map((perk, idx) => (
+                <span
+                  key={idx}
+                  className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-md flex items-center gap-1"
+                >
+                  <Tag size={12} />
+                  {perk}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <Link
+          href={`/tickets/${_id} `}
+          className="block text-center bg-[#6ac045] hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition-colors"
+        >
+          See Details
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+export default TicketCart;

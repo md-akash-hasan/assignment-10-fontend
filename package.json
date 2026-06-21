@@ -9,15 +9,27 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.6.19",
+    "@heroui/react": "^3.2.1",
+    "@heroui/styles": "^3.2.1",
+    "better-auth": "^1.6.19",
+    "daisyui": "^5.5.23",
+    "embla-carousel-autoplay": "^8.6.0",
+    "embla-carousel-react": "^8.6.0",
+    "lucide-react": "^1.21.0",
+    "mongodb": "^7.3.0",
     "next": "16.2.9",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-icons": "^5.6.0",
+    "react-toastify": "^11.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "@gravity-ui/icons": "^2.18.0",
+    "@tailwindcss/postcss": "^4.3.1",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4.3.1"
   }
 }
