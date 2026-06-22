@@ -21,7 +21,7 @@ const DashbordNav = () => {
           >
             Online Web
           </label>
-          <NavProfile />
+          {/* <NavProfile /> */}
         </div>
       </div>
     </nav>

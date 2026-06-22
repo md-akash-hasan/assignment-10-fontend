@@ -1,23 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bus, Layers, Tag } from "lucide-react";
+import { Bus, TrainFront, Plane, Ship, Layers, Tag } from "lucide-react";
+
+const transportIcons = {
+  bus: Bus,
+  train: TrainFront,
+  flight: Plane,
+  launch: Ship,
+};
 
 const TicketCart = ({ ticket }) => {
   const { _id, title, transportType, price, quantity, perks, image } = ticket;
 
+  const TransportIcon = transportIcons[transportType?.toLowerCase()] ?? Bus;
+
   return (
-    <div className="h-full flex flex-col rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-gray-100 bg-white">
+    <div className="h-full flex flex-col rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-gray-100 bg-white group">
       {/* Image */}
       <div className="relative h-48 w-full overflow-hidden">
-        <Image src={image} alt={title} fill className="object-cover" />
+        <Image
+          src={image}
+          alt={title}
+          fill
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
         <span className="absolute top-3 left-3 bg-[#6ac045] text-white text-xs font-semibold px-3 py-1 rounded-full capitalize flex items-center gap-1">
-          <Bus size={14} />
+          <TransportIcon size={14} />
           {transportType}
         </span>
       </div>
 
       {/* Content */}
-      <div className="p-4 space-y-3  flex flex-col flex-1">
+      <div className="p-4 space-y-3 flex flex-col flex-1">
         <h3 className="text-lg font-semibold text-gray-800 line-clamp-1">
           {title}
         </h3>
@@ -51,8 +65,8 @@ const TicketCart = ({ ticket }) => {
         </div>
 
         <Link
-          href={`/tickets/${_id} `}
-          className="block text-center bg-[#6ac045] hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition-colors"
+          href={`/tickets/${_id}`}
+          className="block text-center bg-[#6ac045] hover:bg-[#5aa838] text-white py-2 rounded-lg text-sm font-medium transition-colors"
         >
           See Details
         </Link>

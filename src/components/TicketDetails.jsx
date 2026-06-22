@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   Bus,
+  TrainFront,
+  Plane,
+  Ship,
   Tag,
   MapPin,
   Layers,
@@ -17,9 +20,20 @@ import {
   CircleDot,
 } from "lucide-react";
 import mutationApi from "@/lib/miyotationapi";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "react-toastify";
+
+const transportIcons = {
+  bus: Bus,
+  train: TrainFront,
+  flight: Plane,
+  launch: Ship,
+};
 
 const TicketDetails = ({ ticket }) => {
-  const user = { email: "test@example.com" }; // Auth thakle replace korun
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+  let role = user?.role;
 
   const {
     _id,
@@ -36,6 +50,8 @@ const TicketDetails = ({ ticket }) => {
     vendorName,
     vendorEmail,
   } = ticket;
+
+  const TransportIcon = transportIcons[transportType?.toLowerCase()] ?? Bus;
 
   const availableQty = Number(present_quantity ?? quantity);
   const isDeparted = new Date(departureDate).getTime() <= Date.now();
@@ -78,8 +94,19 @@ const TicketDetails = ({ ticket }) => {
     });
   };
 
+  const booknow = async () => {
+    if (role === "vendor") {
+      setIsModalOpen(false);
+      toast.error("Can't book vendor");
+      return;
+    } else {
+      setIsModalOpen(true);
+    }
+  };
+
   const handleBookSubmit = async (e) => {
     e.preventDefault();
+
     const qty = Number(bookQty);
 
     if (!qty || qty < 1) return setError("Quantity must be at least 1");
@@ -104,6 +131,7 @@ const TicketDetails = ({ ticket }) => {
         vendorEmail,
         userEmail: user?.email,
         status: "pending",
+        createdAt: new Date(),
       };
 
       const res = await mutationApi("/api/bookingticket", "POST", bookingData);
@@ -142,21 +170,21 @@ const TicketDetails = ({ ticket }) => {
           {/* LEFT — main content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Hero image */}
-            <div className="relative h-72 sm:h-96 w-full rounded-2xl overflow-hidden shadow-sm">
+            <div className="relative h-72 sm:h-96 w-full rounded-2xl overflow-hidden shadow-sm group">
               <Image
                 src={image}
                 alt={title}
                 fill
-                className="object-cover"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 priority
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0" />
-              <span className="absolute top-4 left-4 bg-white/95 backdrop-blur text-gray-800 text-xs font-semibold px-3 py-1.5 rounded-full capitalize flex items-center gap-1.5 shadow-sm">
-                <Bus size={14} className="text-[#6ac045]" />
+              <span className="absolute top-4 left-4 bg-white/95 backdrop-blur text-gray-800 text-xs font-semibold px-3 py-1.5 rounded-full capitalize flex items-center gap-1.5 shadow-sm transition-transform duration-300 hover:scale-105">
+                <TransportIcon size={14} className="text-[#6ac045]" />
                 {transportType}
               </span>
               <span
-                className={`absolute top-4 right-4 text-xs font-semibold px-3 py-1.5 rounded-full ${
+                className={`absolute top-4 right-4 text-xs font-semibold px-3 py-1.5 rounded-full transition-transform duration-300 hover:scale-105 ${
                   isSoldOut
                     ? "bg-gray-700/90 text-white"
                     : "bg-[#6ac045] text-white"
@@ -164,7 +192,7 @@ const TicketDetails = ({ ticket }) => {
               >
                 {isSoldOut ? "Sold out" : `${availableQty} seats left`}
               </span>
-              <h1 className="absolute bottom-5 left-5 right-5 text-white text-2xl sm:text-3xl font-bold drop-shadow-sm">
+              <h1 className="absolute bottom-5 left-5 right-5 text-white text-xl sm:text-2xl md:text-3xl font-bold drop-shadow-sm line-clamp-2">
                 {title}
               </h1>
             </div>
@@ -310,7 +338,9 @@ const TicketDetails = ({ ticket }) => {
               </div>
 
               <button
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => {
+                  booknow();
+                }}
                 disabled={isBookDisabled}
                 className="w-full bg-[#6ac045] hover:bg-[#5aa838] text-white py-3 rounded-xl text-sm font-semibold transition-colors disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
               >

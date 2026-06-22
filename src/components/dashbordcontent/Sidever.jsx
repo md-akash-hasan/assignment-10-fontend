@@ -169,7 +169,7 @@ const SideBerPage = () => {
           <li>
             <button
               onClick={handleSignOut}
-              className="is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2.5 w-full hover:bg-base-300 transition-colors bg-red-300"
+              className="is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2 w-full hover:bg-base-300 transition-colors "
             >
               <GoSignOut className="size-5 shrink-0" />
               <span className="is-drawer-close:hidden text-sm font-medium whitespace-nowrap">

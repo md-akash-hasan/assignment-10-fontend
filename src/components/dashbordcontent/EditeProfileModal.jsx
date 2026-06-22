@@ -47,14 +47,22 @@ export function EditProfileModal({ user }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const name = e.target.name.value
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(" ");
+
     setLoading(true);
     try {
       let imageUrl = user?.profileImage;
       if (profileFile) {
         imageUrl = await uploadImage(profileFile);
       }
+
+      console.log(name);
       await authClient.updateUser({
-        name: e.target.name.value,
+        name,
         image: imageUrl,
       });
       toast.success("Profile updated successfully!");
@@ -96,7 +104,7 @@ export function EditProfileModal({ user }) {
                     name="name"
                     type="text"
                     defaultValue={user?.name}
-                    className="w-full"
+                    className="w-full "
                     variant="secondary"
                   >
                     <Label className="text-sm font-semibold mb-1 block text-base-content">
