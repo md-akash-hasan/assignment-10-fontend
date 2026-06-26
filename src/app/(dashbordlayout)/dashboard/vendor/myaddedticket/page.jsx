@@ -4,9 +4,10 @@ import Link from "next/link";
 import Title from "@/components/dashbordcontent/Title";
 import TTicket from "@/components/dashbordcontent/TTicket";
 import { authClient } from "@/lib/auth-client";
-import Getapi from "@/lib/Getapi";
+// import Getapi from "@/lib/Getapi";
 import React, { useEffect, useState } from "react";
 import { Ticket, Plus } from "lucide-react";
+import GetClientToken from "@/lib/GetClientToken";
 
 const MyAddedTicket = () => {
   const { data: session, isPending } = authClient.useSession();
@@ -18,7 +19,7 @@ const MyAddedTicket = () => {
   useEffect(() => {
     if (!user?.email) return;
     const fetchTickets = async () => {
-      const res = await Getapi(`/api/allticketsemail/${user?.email}`);
+      const res = await GetClientToken(`/api/allticketsemail/${user?.email}`);
       settickets(res);
     };
     fetchTickets();
@@ -41,10 +42,10 @@ const MyAddedTicket = () => {
             No tickets yet
           </h3>
           <p className="text-sm text-gray-500 mt-1.5 max-w-sm">
-            আপনি এখনো কোনো টিকেট যোগ করেননি। নতুন টিকেট যোগ করে এখানে দেখুন।
+            You have not added any tickets yet. Add a new ticket and check here.
           </p>
           <Link
-            href="/dashboard/vendor/addticket"
+            href="/dashboard/vendor/addtickets"
             className="flex items-center gap-1.5 mt-5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"
           >
             <Plus size={16} />
@@ -54,7 +55,7 @@ const MyAddedTicket = () => {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-4">
           {tickets.map((ticket) => (
-            <TTicket key={ticket._id} ticket={ticket} />
+            <TTicket key={ticket._id} ticket={ticket} user={user} />
           ))}
         </div>
       )}

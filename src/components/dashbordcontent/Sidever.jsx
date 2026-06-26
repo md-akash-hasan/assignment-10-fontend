@@ -15,12 +15,14 @@ import {
   Megaphone,
 } from "lucide-react";
 import { Avatar } from "@heroui/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { MdOutlineHome } from "react-icons/md";
+import { MdOutlineHome, MdWorkspacePremium } from "react-icons/md";
 import { GoSignOut } from "react-icons/go";
 
 const SideBerPage = () => {
+  let path = usePathname();
+
   let router = useRouter();
   const { data: session } = authClient.useSession();
   let user = session?.user;
@@ -65,6 +67,11 @@ const SideBerPage = () => {
         icon: BarChart2,
         label: "Revenue Overview",
         link: "/dashboard/vendor/revenue",
+      },
+      {
+        icon: MdWorkspacePremium,
+        label: "Premium Plan",
+        link: "/dashboard/vendor/premiumplan",
       },
     ],
 
@@ -130,7 +137,7 @@ const SideBerPage = () => {
             <li key={item.label}>
               <Link
                 href={item.link}
-                className="is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2.5 w-full hover:bg-base-300 transition-colors"
+                className={` ${path == item.link && "text-[#6ac045]"}    is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2.5 w-full hover:bg-base-300 transition-colors`}
                 data-tip={item.tip}
               >
                 <item.icon className="size-5 shrink-0" />

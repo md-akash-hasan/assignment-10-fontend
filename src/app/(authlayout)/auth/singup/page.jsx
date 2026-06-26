@@ -80,6 +80,7 @@ const SignUpPage = () => {
       role: role,
       profileImage: imageUrl,
       ispremium: "free",
+      fraute: false,
     };
     console.log(formData);
     // const formData = new FormData(e.currentTarget);

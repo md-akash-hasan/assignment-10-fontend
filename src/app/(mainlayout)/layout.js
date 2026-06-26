@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import NavBarPage from "@/components/Nav";
 
 export default function RootLayout({ children }) {
@@ -5,6 +6,7 @@ export default function RootLayout({ children }) {
     <div>
       <NavBarPage />
       {children}
+      <Footer />
     </div>
   );
 }

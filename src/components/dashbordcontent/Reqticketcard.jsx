@@ -14,7 +14,9 @@ import {
   XCircle,
   CreditCard,
 } from "lucide-react";
-import mutationApi from "@/lib/miyotationapi";
+import MMiyotationApiClient from "@/lib/MMiyotationApiClient";
+
+// import mutationApi from "@/lib/miyotationapi";
 
 const statusConfig = {
   pending: {
@@ -57,9 +59,13 @@ const Reqticketcard = ({ reqticket }) => {
     setIsUpdating(true);
     setActionError("");
     try {
-      const res = await mutationApi(`/api/bookingticket/${_id}`, "PATCH", {
-        status: newStatus,
-      });
+      const res = await MMiyotationApiClient(
+        `/api/bookingticket/${_id}`,
+        "PATCH",
+        {
+          status: newStatus,
+        },
+      );
 
       if (!res?.acknowledged && !res?.modifiedCount) {
         throw new Error("Update failed");

@@ -1,12 +1,40 @@
 "use client";
 
 import { EditProfileModal } from "@/components/dashbordcontent/EditeProfileModal";
+
 import Title from "@/components/dashbordcontent/Title";
 import { authClient } from "@/lib/auth-client";
+import GetClientToken from "@/lib/GetClientToken";
+// import Getapi from "@/lib/Getapi";
+import { useEffect, useState } from "react";
 
 const VendorPage = () => {
+  const [ticketCount, setTicketCount] = useState(0);
+  const [booking, setbooking] = useState(0);
+  const [totalRevenue, settotalRevenue] = useState(0);
+  // console.log(totalRevenue);
+  // console.log(booking);
+  // console.log(ticketCount);
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+
+  useEffect(() => {
+    if (user?.email) {
+      GetClientToken(`/api/totalticket/${user.email}`).then((res) => {
+        setTicketCount(res?.count ?? 0);
+      });
+    }
+    if (user?.email) {
+      GetClientToken(`/api/bookingvandor/${user.email}`).then((res) => {
+        setbooking(res?.count ?? 0);
+      });
+    }
+    if (user?.email) {
+      GetClientToken(`/api/vandorpayment/${user.email}`).then((res) => {
+        settotalRevenue(res?.totalRevenue ?? 0);
+      });
+    }
+  }, [user?.email]);
 
   if (isPending) {
     return (
@@ -99,9 +127,9 @@ const VendorPage = () => {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label: "Tickets Added", value: "0" },
-            { label: "Bookings", value: "0" },
-            { label: "Revenue", value: "$0" },
+            { label: "Tickets Added", value: `${ticketCount}` },
+            { label: "Confam Bookings", value: `${booking}` },
+            { label: "Revenue", value: `${totalRevenue}` },
           ].map((stat) => (
             <div
               key={stat.label}

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Pencil, Trash2, MapPin, Calendar, Ticket, Clock } from "lucide-react";
 import { FaDollarSign } from "react-icons/fa";
 import { UpdateTicketModal } from "./UpdateTicketModal";
+import { DeleteAddTicket } from "./DeleteAddTickets";
 
 const statusStyles = {
   pending: "bg-amber-100 text-amber-700 border-amber-300",
@@ -27,7 +28,7 @@ const getCountdown = (target, now) => {
   return { label, urgent: diff < 1000 * 60 * 60 * 24, expired: false };
 };
 
-const TTicket = ({ ticket }) => {
+const TTicket = ({ ticket, user }) => {
   const {
     title,
     from,
@@ -165,14 +166,19 @@ const TTicket = ({ ticket }) => {
             <Pencil size={15} />
             Update
           </button> */}
-          <UpdateTicketModal ticket={ticket} isRejected={isRejected} />
-          <button
+          <UpdateTicketModal
+            ticket={ticket}
+            user={user}
+            isRejected={isRejected}
+          />
+          <DeleteAddTicket ticket={ticket} user={user} />
+          {/* <button
             disabled={isRejected}
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 active:scale-[0.98] transition disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed disabled:active:scale-100"
           >
             <Trash2 size={15} />
             Delete
-          </button>
+          </button> */}
         </div>
       </div>
     </div>

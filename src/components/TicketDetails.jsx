@@ -19,9 +19,10 @@ import {
   CheckCircle2,
   CircleDot,
 } from "lucide-react";
-import mutationApi from "@/lib/miyotationapi";
+// import mutationApi from "@/lib/miyotationapi";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "react-toastify";
+import MMiyotationApiClient from "@/lib/MMiyotationApiClient";
 
 const transportIcons = {
   bus: Bus,
@@ -95,9 +96,9 @@ const TicketDetails = ({ ticket }) => {
   };
 
   const booknow = async () => {
-    if (role === "vendor") {
+    if (role === "vendor" || role === "admin") {
       setIsModalOpen(false);
-      toast.error("Can't book vendor");
+      toast.error("Can't book vendor/admin");
       return;
     } else {
       setIsModalOpen(true);
@@ -134,7 +135,11 @@ const TicketDetails = ({ ticket }) => {
         createdAt: new Date(),
       };
 
-      const res = await mutationApi("/api/bookingticket", "POST", bookingData);
+      const res = await MMiyotationApiClient(
+        "/api/bookingticket",
+        "POST",
+        bookingData,
+      );
 
       if (!res?.acknowledged) {
         throw new Error("Booking failed");

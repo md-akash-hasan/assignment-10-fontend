@@ -196,7 +196,7 @@ const LoginPage = () => {
             href="/auth/singup"
             className="text-pink-400 hover:text-pink-300 font-medium transition"
           >
-            Log In
+            Sign Up
           </a>
         </p>
       </div>

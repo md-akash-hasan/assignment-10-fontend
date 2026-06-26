@@ -20,7 +20,8 @@ import {
 } from "@heroui/react";
 import { toast } from "react-toastify";
 import { uploadImage } from "@/components/uploadImage";
-import mutationApi from "@/lib/miyotationapi";
+// import mutationApi from "@/lib/miyotationapi";
+import MMiyotationApiClient from "@/lib/MMiyotationApiClient";
 
 const PERKS = [
   "AC",
@@ -54,8 +55,9 @@ const toDatetimeLocal = (value) => {
   return local.toISOString().slice(0, 16);
 };
 
-export function UpdateTicketModal({ ticket, isRejected }) {
-  console.log(isRejected);
+export function UpdateTicketModal({ ticket, isRejected, user }) {
+  let fraud = user?.fraute;
+  // console.log(isRejected);
   const router = useRouter();
   const modalState = useOverlayState({ defaultOpen: false });
   const [selectedPerks, setSelectedPerks] = useState(ticket?.perks || []);
@@ -113,7 +115,7 @@ export function UpdateTicketModal({ ticket, isRejected }) {
         image: imageUrl,
       };
 
-      const result = await mutationApi(
+      const result = await MMiyotationApiClient(
         `/api/alltickets/${ticket._id}`,
         "PATCH",
         formData,
@@ -138,11 +140,11 @@ export function UpdateTicketModal({ ticket, isRejected }) {
   return (
     <Modal state={modalState}>
       <Button
-        isDisabled={isRejected}
+        isDisabled={isRejected || fraud}
         className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed disabled:active:scale-100"
       >
         <Pencil size={15} />
-        Update
+        {fraud ? "You are fraud" : "Update"}
       </Button>
 
       <Modal.Backdrop>
@@ -388,10 +390,14 @@ export function UpdateTicketModal({ ticket, isRejected }) {
               <Button
                 type="submit"
                 form="update-ticket-form"
-                disabled={loading}
+                disabled={loading || fraud}
                 className="bg-[#6ac045] hover:bg-[#5aa838] text-white border-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                {loading ? "Updating..." : "Save Changes"}
+                {loading
+                  ? "Updating..."
+                  : fraud
+                    ? "You are fraud"
+                    : "Save Changes"}
               </Button>
             </Modal.Footer>
           </Modal.Dialog>

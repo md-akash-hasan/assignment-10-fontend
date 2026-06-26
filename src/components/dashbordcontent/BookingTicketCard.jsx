@@ -11,7 +11,9 @@ import {
   XCircle,
   CheckCircle2,
   CreditCard,
+  DownloadCloud,
 } from "lucide-react";
+import Link from "next/link";
 
 const statusStyles = {
   pending: "bg-amber-50 text-amber-600 border-amber-200",
@@ -21,6 +23,7 @@ const statusStyles = {
 };
 
 const BookingTicketCard = ({ book }) => {
+  // console.log(book);
   const {
     _id,
     ticketId,
@@ -33,6 +36,7 @@ const BookingTicketCard = ({ book }) => {
     quantity,
     image,
     status,
+    vendorEmail,
   } = book;
 
   // status normalize kora hocche, jate case/extra-space mismatch e bug na hoy
@@ -45,7 +49,7 @@ const BookingTicketCard = ({ book }) => {
 
   // Debug korar jonno - thik hoye gele ei line ta mucheh felben
   useEffect(() => {
-    console.log({ rawStatus: status, normalizedStatus, isDeparted, canPay });
+    // console.log({ rawStatus: status, normalizedStatus, isDeparted, canPay });
   }, [status, normalizedStatus, isDeparted, canPay]);
 
   // ---------- Countdown ----------
@@ -71,15 +75,17 @@ const BookingTicketCard = ({ book }) => {
 
   const handlePayNow = async () => {
     setIsPaying(true);
+    console.log(vendorEmail);
     try {
-      // Apnar Stripe Checkout Session banano API route onujayi adjust korun
-      const res = await fetch("/api/create-checkout-session", {
+      const res = await fetch("/api/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookingId: _id,
           ticketId,
           title,
+          quantity,
+          vendorEmail,
           amount: totalPrice,
         }),
       });
@@ -87,7 +93,7 @@ const BookingTicketCard = ({ book }) => {
       const data = await res.json();
 
       if (data?.url) {
-        window.location.href = data.url; // Stripe Checkout page e redirect
+        window.location.href = data.url;
       } else {
         throw new Error("No checkout URL returned");
       }
@@ -172,15 +178,25 @@ const BookingTicketCard = ({ book }) => {
         )}
 
         {normalizedStatus === "paid" && (
-          <div className="flex items-center gap-1.5 text-xs text-[#3f7a23]">
-            <CheckCircle2 size={13} />
-            Payment completed
+          <div className="flex flex-col gap-2">
+            {/* <div className="flex items-center gap-1.5 text-xs text-[#3f7a23]">
+              <CheckCircle2 size={13} />
+              Payment completed
+            </div> */}
+            <Link
+              href={`/dashboard/user/bookedticket/${_id}`}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#ff00c8] py-2 text-sm font-semibold text-white transition-colors hover:bg-[#df74e9]"
+            >
+              <DownloadCloud size={15} />
+              Download Ticket
+            </Link>
           </div>
         )}
 
         <div className="mt-auto pt-1">
           {canPay && (
             <button
+              type="button"
               onClick={handlePayNow}
               disabled={isPaying}
               className="w-full bg-[#6ac045] hover:bg-[#5aa838] text-white py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-1.5"

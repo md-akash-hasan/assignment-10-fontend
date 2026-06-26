@@ -4,7 +4,7 @@ import NavProfile from "./NavProfile";
 
 const DashbordNav = () => {
   return (
-    <nav className="navbar w-full bg-base-300 ">
+    <nav className="navbar w-full bg-base-300 sticky top-0 z-50">
       <label
         htmlFor="my-drawer-4"
         aria-label="open sidebar"
@@ -19,7 +19,9 @@ const DashbordNav = () => {
             htmlFor="my-drawer-4"
             className=" font-semibold cursor-pointer"
           >
-            Online Web
+            <p className="font-bold bg-[radial-gradient(circle,_#008cff,_#ff2600)] bg-clip-text text-transparent">
+              TravelHub
+            </p>
           </label>
           {/* <NavProfile /> */}
         </div>

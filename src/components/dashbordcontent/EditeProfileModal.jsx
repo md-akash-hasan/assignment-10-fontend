@@ -60,10 +60,10 @@ export function EditProfileModal({ user }) {
         imageUrl = await uploadImage(profileFile);
       }
 
-      console.log(name);
+      console.log(imageUrl);
       await authClient.updateUser({
         name,
-        image: imageUrl,
+        profileImage: imageUrl,
       });
       toast.success("Profile updated successfully!");
       modalState.close();

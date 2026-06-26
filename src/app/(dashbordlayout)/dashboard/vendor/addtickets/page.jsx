@@ -21,8 +21,11 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "react-toastify";
 import { uploadImage } from "@/components/uploadImage";
-import mutationApi from "@/lib/miyotationapi";
+// import mutationApi from "@/lib/miyotationapi";
 import { redirect } from "next/navigation";
+import GetClientToken from "@/lib/GetClientToken";
+import MMiyotationApiClient from "@/lib/MMiyotationApiClient";
+// import Getapi from "@/lib/Getapi";
 
 const PERKS = [
   "AC",
@@ -55,6 +58,7 @@ const iconClass = "absolute left-3 top-1/2 -translate-y-1/2 text-gray-400";
 const AddTickets = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
+  const fraud = user?.fraute;
   const router = useRouter();
   const [ticketFile, setTicketFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -95,6 +99,14 @@ const AddTickets = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    let counts = await GetClientToken(`/api/allticketsemails/${user?.email}`);
+    console.log(counts.count);
+
+    if (counts.count > 3 && user?.ispremium == "free") {
+      toast.error("Your free limit is over! Upgrade to Premium.");
+      return;
+    }
+
     if (!ticketFile) {
       setImageError("Ticket image is required");
       return;
@@ -118,10 +130,15 @@ const AddTickets = () => {
         vendorName: user?.name,
         vendorEmail: user?.email,
         status: "pending",
+        adbatice: false,
         createdAt: new Date(),
       };
 
-      const information = await mutationApi("/api/allticket", "POST", formData);
+      const information = await MMiyotationApiClient(
+        "/api/allticket",
+        "POST",
+        formData,
+      );
 
       if (information?.acknowledged) {
         toast.success("Ticket added successfully!");
@@ -400,10 +417,10 @@ const AddTickets = () => {
           {/* Submit */}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || fraud}
             className="w-full mt-1 py-3 rounded-xl font-semibold text-white text-sm bg-[#6ac045] hover:bg-[#5aa838] transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Adding..." : "Add Ticket"}
+            {fraud ? "You are Fraud" : loading ? "Adding..." : "Add Ticket"}
           </button>
         </Form>
       </div>

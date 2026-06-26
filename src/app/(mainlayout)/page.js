@@ -1,15 +1,21 @@
 import BannerSlider from "@/components/Banner";
+import WhyChooseUs from "@/components/ChoiceSection";
+
 import Title from "@/components/dashbordcontent/Title";
+import PopularDestinations from "@/components/PopularDestinations";
 import TicketCart from "@/components/TicketCart";
+import TravelSection from "@/components/TravelSection";
 import Getapi from "@/lib/Getapi";
 import Image from "next/image";
 
 export default async function Home() {
   let res = await Getapi(`/api/allticketss`);
-  console.log(res);
+  let adbatice = await Getapi(`/api/allticketss/adbatice/ticket`);
+  // console.log(res);
   return (
     <div>
       <BannerSlider />
+
       <div className="my-8 mx-10">
         <Title
           title="Our Ticket Section"
@@ -21,8 +27,33 @@ export default async function Home() {
           <TicketCart key={ticket._id} ticket={ticket} />
         ))}
       </div>
+      {/* adbatice section */}
+      <div className="my-8 mx-10 mt-20">
+        <Title
+          title="Explore. Book. Travel"
+          description="Seamless ticket booking for your next grand adventure. Experience convenience like never before."
+        />
+      </div>
+      <div className="md:grid-cols-2 lg:grid-cols-3 grid gap-5 mx-10 mb-8">
+        {adbatice.map((ticket) => (
+          <TicketCart key={ticket._id} ticket={ticket} />
+        ))}
+      </div>
+
+      {/* choise section */}
+      <div className="mx-10 mb-8">
+        <WhyChooseUs />
+      </div>
+      <div className="mx-10 mb-8">
+        <TravelSection />
+      </div>
+      <div className="mx-10 mb-8">
+        <PopularDestinations />
+      </div>
+      {/* <ChoiceSection /> */}
+
       {/* Title = ({ title, description }) */}
-      <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
+      {/* <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
         <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
           <Image
             className="dark:invert"
@@ -80,7 +111,7 @@ export default async function Home() {
             </a>
           </div>
         </main>
-      </div>
+      </div> */}
     </div>
   );
 }
