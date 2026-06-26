@@ -1,7 +1,15 @@
 "use client";
-import { FaEye, FaEyeSlash, FaLock, FaMehRollingEyes } from "react-icons/fa";
-import { useState } from "react";
-import React, { useRef } from "react";
+
+import { useState, useRef } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { FaUser, FaEnvelope, FaLock } from "react-icons/fa";
+import { MdArrowDropDown } from "react-icons/md";
+
+import { LuX as LuXIcon } from "react-icons/lu";
+import { FiUploadCloud } from "react-icons/fi";
+import { FcGoogle } from "react-icons/fc";
+import { IoIosEye, IoIosEyeOff } from "react-icons/io";
 import {
   Description,
   FieldError,
@@ -10,30 +18,20 @@ import {
   Label,
   TextField,
 } from "@heroui/react";
-import { FaUser, FaEnvelope, FaGoogle, FaTicketAlt } from "react-icons/fa";
-import { MdArrowDropDown } from "react-icons/md";
-import { LuX } from "react-icons/lu";
-import { FiUploadCloud } from "react-icons/fi";
-
-// import { authClient } from "@/lib/auth-client";
 import { toast } from "react-toastify";
-import { redirect } from "next/navigation";
 import { uploadImage } from "@/components/uploadImage";
-import Image from "next/image";
-import { FcGoogle } from "react-icons/fc";
 import { authClient } from "@/lib/auth-client";
-import { IoIosEye, IoIosEyeOff } from "react-icons/io";
 
 const SignUpPage = () => {
+  const router = useRouter();
   const [role, setRole] = useState("user");
   const [profileFile, setProfileFile] = useState(null);
-
   const [preview, setPreview] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const [imageError, setImageError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const fileInputRef = useRef(null);
-  const [loading, setloading] = useState(false);
 
   const handleFileChange = (file) => {
     if (!file.type.startsWith("image/")) return;
@@ -69,41 +67,40 @@ const SignUpPage = () => {
       setImageError("Profile image is required");
       return;
     }
-    setloading(true);
-    let imageUrl = await uploadImage(profileFile);
-    console.log(imageUrl);
 
-    const formData = {
-      name: e.target.fullName.value,
-      email: e.target.email.value,
-      password: e.target.password.value,
-      role: role,
-      profileImage: imageUrl,
-      ispremium: "free",
-      fraute: false,
-    };
-    console.log(formData);
-    // const formData = new FormData(e.currentTarget);
-    // if (profileFile) formData.append("profileImage", profileFile);
-    // formData.append("role", role);
-    // alert(`Submitted! File: ${profileFile?.name ?? "none"}, Role: ${role}`);
-    // let formdatas = Object.fromEntries(formData.entries());
-    // console.log(formdatas);
+    setLoading(true);
+    try {
+      let imageUrl = await uploadImage(profileFile);
 
-    const { data, error } = await authClient.signUp.email({
-      ...formData,
-    });
-    console.log(data, error);
-    if (!error) {
-      setloading(false);
-      toast.success("user create Successful");
-      redirect("/");
-    } else {
-      toast.error(` ${error.message} !!`);
-      setloading(false);
+      const formData = {
+        name: e.target.fullName.value,
+        email: e.target.email.value,
+        password: e.target.password.value,
+        role: role,
+        profileImage: imageUrl,
+        ispremium: "free",
+        fraute: false,
+      };
+
+      const { data, error } = await authClient.signUp.email({
+        ...formData,
+      });
+
+      if (!error) {
+        toast.success("User creation successful!");
+        router.push("/");
+      } else {
+        toast.error(`${error.message} !!`);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Something went wrong during signup.");
+    } finally {
+      setLoading(false);
     }
   };
-  let GoogleSubmit = async () => {
+
+  const GoogleSubmit = async () => {
     await authClient.signIn.social({
       provider: "google",
       callbackURL: "/",
@@ -111,46 +108,48 @@ const SignUpPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white  flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-xl bg-gray-200  rounded-2xl p-8 shadow-2xl border border-[#ffffff10]">
-        {/* Header */}
-        <div className="">
-          <div className="flex justify-center items-center ">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-4 py-10 text-gray-800 dark:text-gray-100 transition-colors duration-300">
+      <div className="w-full max-w-xl bg-white dark:bg-gray-900 rounded-2xl p-8 shadow-2xl border border-gray-100 dark:border-gray-800/60">
+        {/* Header / Logo */}
+        <div className="text-center mb-6">
+          <div className="flex justify-center items-center gap-1.5 mb-2">
             <Image
-              height={60}
-              width={60}
+              height={50}
+              width={50}
               loading="eager"
               src="/logo.png"
               alt="logo"
+              className="object-contain"
             />
-            <p className="font-bold bg-[radial-gradient(circle,_#008cff,_#ff2600)] bg-clip-text text-transparent">
+            <p className="font-extrabold text-2xl bg-[radial-gradient(circle,_#008cff,_#ff2600)] bg-clip-text text-transparent">
               TravelHub
             </p>
           </div>
-          <p className="text-sm text-center mb-1">
+          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
             Easy Online Booking for Train, Bus, Flight & Launch Tickets.
           </p>
         </div>
 
-        <Form className="flex flex-col gap-5" onSubmit={onSubmit}>
+        {/* Form Container */}
+        <Form className="flex flex-col gap-4" onSubmit={onSubmit}>
           {/* Full Name */}
           <TextField isRequired name="fullName" type="text">
-            <Label className="text-sm font-semibold  mb-1 block">
+            <Label className="text-sm font-semibold mb-1 block text-gray-700 dark:text-gray-300">
               Full Name
             </Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
                 <FaUser size={13} />
               </span>
               <Input
                 placeholder="John Doe"
-                className="w-full bg-gray-300  placeholder-gray-500 border border-[#ffffff15] rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition"
+                className="w-full bg-gray-50 dark:bg-gray-800/50 placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700/80 rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-purple-500 dark:focus:border-purple-500 transition"
               />
             </div>
-            <FieldError className="text-red-400 text-xs mt-1" />
+            <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
           </TextField>
 
-          {/* Email */}
+          {/* Email Address */}
           <TextField
             isRequired
             name="email"
@@ -161,24 +160,26 @@ const SignUpPage = () => {
               return null;
             }}
           >
-            <Label className="text-sm font-semibold  mb-1 block">
+            <Label className="text-sm font-semibold mb-1 block text-gray-700 dark:text-gray-300">
               Email Address
             </Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
                 <FaEnvelope size={13} />
               </span>
               <Input
                 placeholder="john@example.com"
-                className="w-full bg-gray-300  placeholder-gray-500 border border-[#ffffff15] rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition"
+                className="w-full bg-gray-50 dark:bg-gray-800/50 placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700/80 rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-purple-500 dark:focus:border-purple-500 transition"
               />
             </div>
-            <FieldError className="text-red-400 text-xs mt-1" />
+            <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
           </TextField>
 
-          {/* Profile Image Upload */}
+          {/* Profile Image Drag & Drop Upload */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold ">Profile Image</label>
+            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+              Profile Image
+            </label>
 
             <div
               onClick={() => fileInputRef.current?.click()}
@@ -188,13 +189,13 @@ const SignUpPage = () => {
               }}
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
-              className={`relative flex  items-center justify-center gap-2 rounded-xl border-2 border-dashed py-5 px-4 cursor-pointer transition-all duration-200
+              className={`relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed py-4 px-4 cursor-pointer transition-all duration-200
                 ${
                   dragOver
                     ? "border-purple-500 bg-purple-500/10"
                     : preview
-                      ? "border-purple-500/40 bg-gray-300"
-                      : "border-[#ffffff20] bg-gray-300 hover:border-purple-500/60 hover:bg-gray-350/80"
+                      ? "border-purple-500/40 bg-gray-50 dark:bg-gray-800/40"
+                      : "border-gray-200 dark:border-gray-700/80 bg-gray-50 dark:bg-gray-800/30 hover:border-purple-500/60 dark:hover:border-purple-500/50 hover:bg-gray-100 dark:hover:bg-gray-800/50"
                 }`}
             >
               {preview ? (
@@ -204,40 +205,40 @@ const SignUpPage = () => {
                     alt="preview"
                     className="w-14 h-14 rounded-xl object-cover border-2 border-purple-500/50 flex-shrink-0"
                   />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm  font-medium truncate">
+                  <div className="flex-1 min-w-0 text-left">
+                    <p className="text-sm font-semibold truncate text-gray-800 dark:text-gray-200">
                       {profileFile?.name}
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                       {profileFile
                         ? (profileFile.size / 1024).toFixed(1) + " KB"
                         : ""}
                     </p>
-                    <p className="text-xs text-purple-400 mt-1">
-                      Click to change
+                    <p className="text-xs text-purple-500 dark:text-purple-400 font-medium mt-1">
+                      Click to change image
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={removeFile}
-                    className="p-1.5 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition flex-shrink-0"
+                    className="p-1.5 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/70 transition flex-shrink-0"
                   >
-                    <LuX size={14} />
+                    <LuXIcon size={14} />
                   </button>
                 </div>
               ) : (
                 <>
-                  <div className="p-3 rounded-full bg-purple-500/10 text-purple-400">
-                    <FiUploadCloud size={22} />
+                  <div className="p-2.5 rounded-full bg-purple-50 dark:bg-purple-950/50 text-purple-500 dark:text-purple-400">
+                    <FiUploadCloud size={20} />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-white">
-                      <span className="text-purple-500 font-medium">
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      <span className="text-purple-600 dark:text-purple-400 font-semibold">
                         Click to upload
                       </span>{" "}
                       or drag & drop
                     </p>
-                    <p className="text-xs text-white mt-1">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                       PNG, JPG, WEBP up to 5MB
                     </p>
                   </div>
@@ -254,10 +255,12 @@ const SignUpPage = () => {
             </div>
           </div>
           {imageError && (
-            <p className="text-red-400 text-xs mt-1">{imageError}</p>
+            <p className="text-red-500 dark:text-red-400 text-xs mt-0.5">
+              {imageError}
+            </p>
           )}
 
-          {/* Password */}
+          {/* Password Section */}
           <TextField
             isRequired
             name="password"
@@ -272,86 +275,94 @@ const SignUpPage = () => {
               return null;
             }}
           >
-            <Label className="text-sm font-semibold mb-1 block">Password</Label>
+            <Label className="text-sm font-semibold mb-1 block text-gray-700 dark:text-gray-300">
+              Password
+            </Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
                 <FaLock size={13} />
               </span>
               <Input
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
-                className="w-full bg-gray-300  placeholder-gray-500 border border-[#ffffff15] rounded-xl pl-9 pr-10 py-3 text-sm focus:outline-none focus:border-purple-500 transition"
+                className="w-full bg-gray-50 dark:bg-gray-800/50 placeholder-gray-400 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700/80 rounded-xl pl-9 pr-10 py-3 text-sm focus:outline-none focus:border-purple-500 dark:focus:border-purple-500 transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition"
               >
                 {showPassword ? (
-                  <IoIosEyeOff size={14} />
+                  <IoIosEyeOff size={16} />
                 ) : (
-                  <IoIosEye size={14} />
+                  <IoIosEye size={16} />
                 )}
               </button>
             </div>
-            <Description className=" text-xs  mt-1">
+            <Description className="text-xs text-gray-400 dark:text-gray-500 mt-1">
               Min 8 chars, 1 uppercase, 1 number
             </Description>
-            <FieldError className="text-red-400 text-xs mt-1" />
+            <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
           </TextField>
 
-          {/* Select Role */}
+          {/* Select Role Dropdown */}
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold ">Select Role</label>
+            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+              Select Role
+            </label>
             <div className="relative">
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full appearance-none bg-gray-300  border border-[#ffffff15] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition cursor-pointer"
+                className="w-full appearance-none bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/80 text-gray-800 dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 dark:focus:border-purple-500 transition cursor-pointer"
               >
-                <option value="user">User</option>
-                <option value="vendor">Vendor</option>
+                <option value="user" className="dark:bg-gray-900">
+                  User
+                </option>
+                <option value="vendor" className="dark:bg-gray-900">
+                  Vendor
+                </option>
               </select>
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 pointer-events-none">
                 <MdArrowDropDown size={20} />
               </span>
             </div>
           </div>
 
-          {/* Submit */}
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className={`w-full mt-1 py-3 rounded-xl font-semibold text-white text-sm bg-[#6ac045] hover:bg-[#5aa838] transition-all duration-200 shadow-lg shadow-purple-900/30 disabled:opacity-50 disabled:cursor-not-allowed`}
+            className="w-full mt-2 py-3 rounded-xl font-bold text-white text-sm bg-[#6ac045] hover:bg-[#5aa838] transition-all duration-200 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Loading.." : "Create Account"}
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </Form>
 
         {/* Divider */}
         <div className="flex items-center gap-3 my-5">
-          <div className="flex-1 h-px bg-[#ffffff15]" />
-          <span className="text-xs text-gray-500 uppercase tracking-widest font-medium">
+          <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
+          <span className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">
             or sign up with
           </span>
-          <div className="flex-1 h-px bg-[#ffffff15]" />
+          <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
         </div>
 
-        {/* Google OAuth */}
+        {/* Google OAuth Button */}
         <button
-          className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-[#ffffff15] bg-gray-300 text-sm  hover:border-purple-500 font-medium hover:font-bold transition-all duration-200"
+          className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-gray-200 dark:border-gray-700/80 bg-gray-50 dark:bg-gray-800/40 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800/80 hover:border-purple-500 dark:hover:border-purple-500 transition-all duration-200"
           onClick={GoogleSubmit}
         >
-          <FcGoogle size={20} className="text-red-400" />
+          <FcGoogle size={20} />
           <span>Google</span>
         </button>
 
-        {/* Login Link */}
-        <p className="text-center text-sm text-gray-500 mt-6">
+        {/* Redirect Login Link */}
+        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
           Already have an account?{" "}
           <a
             href="/auth/login"
-            className="text-pink-400 hover:text-pink-300 font-medium transition"
+            className="text-pink-500 dark:text-pink-400 hover:underline font-bold transition"
           >
             Log In
           </a>

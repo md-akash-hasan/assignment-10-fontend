@@ -22,14 +22,13 @@ import { GoSignOut } from "react-icons/go";
 
 const SideBerPage = () => {
   let path = usePathname();
-
   let router = useRouter();
   const { data: session } = authClient.useSession();
   let user = session?.user;
 
   const dashboardItems = {
     user: [
-      { icon: User, label: " Profile", link: "/dashboard/user" },
+      { icon: User, label: "Profile", link: "/dashboard/user" },
       {
         icon: Ticket,
         label: "My Booked Tickets",
@@ -76,7 +75,7 @@ const SideBerPage = () => {
     ],
 
     admin: [
-      { icon: Settings, label: " Profile", link: "/dashboard/admin" },
+      { icon: Settings, label: "Profile", link: "/dashboard/admin" },
       {
         icon: Ticket,
         label: "Manage Tickets",
@@ -101,44 +100,48 @@ const SideBerPage = () => {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push("/auth/login"); // redirect to login page
+          router.push("/auth/login");
         },
       },
     });
   };
+
   return (
-    <div className="drawer-side is-drawer-close:overflow-visible">
+    <div className="drawer-side is-drawer-close:overflow-visible z-50">
       <label
         htmlFor="my-drawer-4"
         aria-label="close sidebar"
         className="drawer-overlay"
       ></label>
 
-      <div className="flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64 transition-all duration-300">
+      <div className="flex min-h-full flex-col items-start bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-100 is-drawer-close:w-14 is-drawer-open:w-64 border-r border-gray-200/80 dark:border-gray-900 transition-all duration-300">
         {/* Logo area */}
-        <div className="flex items-center gap-3 px-3 py-4 w-full border-b border-base-300">
-          <div className="size-8 rounded-xl bg-primary flex items-center justify-center shrink-0">
-            <span className="text-primary-content font-bold text-sm">
-              {user?.role[0]}
+        <div className="flex items-center gap-3 px-3 py-4 w-full border-b border-gray-200 dark:border-gray-900">
+          <div className="size-8 rounded-xl bg-[#6ac045] flex items-center justify-center shrink-0 shadow-sm">
+            <span className="text-white font-bold text-sm capitalize">
+              {user?.role ? user.role[0] : "U"}
             </span>
           </div>
           <span className="flex flex-col is-drawer-close:hidden text-base whitespace-nowrap">
-            <span className=" font-bold">Dashboard</span>
-            <span className="font-semibold text-[11px] text-[#6ac045]">
-              {" "}
-              {user?.role}
+            <span className="font-bold tracking-wide">Dashboard</span>
+            <span className="font-semibold text-[11px] text-[#6ac045] dark:text-[#7ae053] capitalize">
+              {user?.role} Role
             </span>
           </span>
         </div>
 
         {/* Nav items */}
-        <ul className="menu w-full grow p-2 gap-1">
+        <ul className="menu w-full grow p-2 gap-1 flex flex-col list-none">
           {navItems.map((item) => (
-            <li key={item.label}>
+            <li key={item.label} className="w-full">
               <Link
                 href={item.link}
-                className={` ${path == item.link && "text-[#6ac045]"}    is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2.5 w-full hover:bg-base-300 transition-colors`}
-                data-tip={item.tip}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 w-full transition-all duration-200 is-drawer-close:tooltip is-drawer-close:tooltip-right ${
+                  path === item.link
+                    ? "bg-[#6ac045]/10 text-[#6ac045] dark:text-[#7ae053] font-semibold"
+                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 hover:text-gray-900 dark:hover:text-gray-100"
+                }`}
+                data-tip={item.label}
               >
                 <item.icon className="size-5 shrink-0" />
                 <span className="is-drawer-close:hidden text-sm font-medium whitespace-nowrap">
@@ -147,36 +150,36 @@ const SideBerPage = () => {
               </Link>
             </li>
           ))}
-          <div className="flex items-center gap-3 my-4">
-            <div className="flex-1 h-px bg-gray-300" />
-            <span className="text-sm text-gray-500 font-medium">or</span>
-            <div className="flex-1 h-px bg-gray-300" />
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-2 px-2">
+            <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
+            <span className="text-xs text-gray-400 dark:text-gray-600 font-medium uppercase tracking-wider">
+              or
+            </span>
+            <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
           </div>
-          <div className="flex justify-center ">
+
+          {/* Back to Home */}
+          <li className="w-full">
             <Link
               href={`/`}
-              className="is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2.5 w-full hover:bg-base-300 transition-colors"
-              //   data-tip={item.tip}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 w-full text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 hover:text-gray-900 dark:hover:text-gray-100 transition-colors is-drawer-close:tooltip is-drawer-close:tooltip-right"
+              data-tip="Back to Home"
             >
               <MdOutlineHome className="size-5 shrink-0" />
               <span className="is-drawer-close:hidden text-sm font-medium whitespace-nowrap">
                 Back to Home
               </span>
             </Link>
-          </div>
-        </ul>
+          </li>
 
-        {/* <button
-          className="mx-3 px-4 py-1 rounded bg-red-500 hover:bg-red-600 active:scale-95 transition-all duration-200 text-white text-sm font-semibold cursor-pointer"
-          onClick={handleSignOut}
-        >
-          Log Out
-        </button> */}
-        <div>
-          <li>
+          {/* Log Out Button */}
+          <li className="w-full mt-auto">
             <button
               onClick={handleSignOut}
-              className="is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2 w-full hover:bg-base-300 transition-colors "
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 w-full text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors text-left is-drawer-close:tooltip is-drawer-close:tooltip-right"
+              data-tip="Log Out"
             >
               <GoSignOut className="size-5 shrink-0" />
               <span className="is-drawer-close:hidden text-sm font-medium whitespace-nowrap">
@@ -184,24 +187,26 @@ const SideBerPage = () => {
               </span>
             </button>
           </li>
-        </div>
+        </ul>
 
         {/* Bottom user section */}
-        <div className="w-full border-t border-base-300 p-2">
+        <div className="w-full border-t border-gray-200 dark:border-gray-900 p-2 bg-gray-100/50 dark:bg-gray-900/30">
           <button
-            className="is-drawer-close:tooltip is-drawer-close:tooltip-right flex items-center gap-3 rounded-xl px-3 py-2.5 w-full hover:bg-base-300 transition-colors"
+            className="flex items-center gap-3 rounded-xl px-2 py-2 w-full hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors text-left is-drawer-close:tooltip is-drawer-close:tooltip-right"
             data-tip="Account"
             type="button"
           >
-            <Avatar>
+            <Avatar size="sm" className="shrink-0">
               <Avatar.Image alt={user?.name} src={user?.profileImage} />
-              <Avatar.Fallback>JD</Avatar.Fallback>
+              <Avatar.Fallback className="bg-[#6ac045] text-white">
+                {user?.name?.slice(0, 2).toUpperCase() || "US"}
+              </Avatar.Fallback>
             </Avatar>
-            <div className="is-drawer-close:hidden text-left">
-              <p className="text-sm font-semibold whitespace-nowrap">
+            <div className="is-drawer-close:hidden overflow-hidden">
+              <p className="text-sm font-bold text-gray-800 dark:text-gray-200 truncate">
                 {user?.name}
               </p>
-              <p className="text-xs text-base-content/60 whitespace-nowrap">
+              <p className="text-xs text-gray-500 dark:text-gray-500 truncate">
                 {user?.email}
               </p>
             </div>

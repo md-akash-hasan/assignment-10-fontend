@@ -19,7 +19,6 @@ import {
   CheckCircle2,
   CircleDot,
 } from "lucide-react";
-// import mutationApi from "@/lib/miyotationapi";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "react-toastify";
 import MMiyotationApiClient from "@/lib/MMiyotationApiClient";
@@ -107,7 +106,6 @@ const TicketDetails = ({ ticket }) => {
 
   const handleBookSubmit = async (e) => {
     e.preventDefault();
-
     const qty = Number(bookQty);
 
     if (!qty || qty < 1) return setError("Quantity must be at least 1");
@@ -169,13 +167,13 @@ const TicketDetails = ({ ticket }) => {
     : [];
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen text-gray-800 dark:text-gray-100 transition-colors duration-300">
       <div className="max-w-6xl mx-auto px-4 py-10">
         <div className="grid lg:grid-cols-3 gap-6">
-          {/* LEFT — main content */}
+          {/* LEFT — Main Content */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Hero image */}
-            <div className="relative h-72 sm:h-96 w-full rounded-2xl overflow-hidden shadow-sm group">
+            {/* Hero Image Card */}
+            <div className="relative h-72 sm:h-96 w-full rounded-2xl overflow-hidden shadow-md group">
               <Image
                 src={image}
                 alt={title}
@@ -183,55 +181,64 @@ const TicketDetails = ({ ticket }) => {
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0" />
-              <span className="absolute top-4 left-4 bg-white/95 backdrop-blur text-gray-800 text-xs font-semibold px-3 py-1.5 rounded-full capitalize flex items-center gap-1.5 shadow-sm transition-transform duration-300 hover:scale-105">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
+
+              <span className="absolute top-4 left-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur text-gray-800 dark:text-gray-100 text-xs font-semibold px-3 py-1.5 rounded-full capitalize flex items-center gap-1.5 shadow-sm transition-all">
                 <TransportIcon size={14} className="text-[#6ac045]" />
                 {transportType}
               </span>
+
               <span
-                className={`absolute top-4 right-4 text-xs font-semibold px-3 py-1.5 rounded-full transition-transform duration-300 hover:scale-105 ${
+                className={`absolute top-4 right-4 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm ${
                   isSoldOut
-                    ? "bg-gray-700/90 text-white"
+                    ? "bg-gray-800/90 text-gray-300 border border-gray-700"
                     : "bg-[#6ac045] text-white"
                 }`}
               >
                 {isSoldOut ? "Sold out" : `${availableQty} seats left`}
               </span>
-              <h1 className="absolute bottom-5 left-5 right-5 text-white text-xl sm:text-2xl md:text-3xl font-bold drop-shadow-sm line-clamp-2">
+
+              <h1 className="absolute bottom-5 left-5 right-5 text-white text-xl sm:text-2xl md:text-3xl font-extrabold drop-shadow-md line-clamp-2">
                 {title}
               </h1>
             </div>
 
-            {/* Route timeline */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-5">
-                Route
+            {/* Route Timeline */}
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800/80 p-6 transition-colors">
+              <h2 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-5">
+                Route Details
               </h2>
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center pt-1">
-                  <CircleDot size={18} className="text-[#6ac045]" />
-                  <div className="w-px flex-1 min-h-[36px] border-l-2 border-dashed border-gray-200 my-1" />
-                  <MapPin size={18} className="text-gray-400" />
-                </div>
-                <div className="flex-1 space-y-6">
-                  <div>
-                    <p className="text-xs text-gray-400 uppercase tracking-wide">
-                      From
-                    </p>
-                    <p className="text-base font-semibold text-gray-800">
-                      {from}
-                    </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-4 flex-1">
+                  <div className="flex flex-col items-center pt-1">
+                    <CircleDot size={18} className="text-[#6ac045]" />
+                    <div className="w-px flex-1 min-h-[36px] border-l-2 border-dashed border-gray-200 dark:border-gray-800 my-1" />
+                    <MapPin
+                      size={18}
+                      className="text-gray-400 dark:text-gray-500"
+                    />
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-400 uppercase tracking-wide">
-                      To
-                    </p>
-                    <p className="text-base font-semibold text-gray-800">
-                      {to}
-                    </p>
+                  <div className="flex-1 space-y-5">
+                    <div>
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+                        From
+                      </p>
+                      <p className="text-base font-bold text-gray-800 dark:text-gray-200">
+                        {from}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+                        To
+                      </p>
+                      <p className="text-base font-bold text-gray-800 dark:text-gray-200">
+                        {to}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-3 py-2 rounded-lg shrink-0">
+
+                <div className="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800/60 px-4 py-2.5 rounded-xl self-start sm:self-center shrink-0">
                   <Calendar size={16} className="text-[#6ac045]" />
                   <span>
                     {new Date(departureDate).toLocaleString("en-US", {
@@ -243,47 +250,47 @@ const TicketDetails = ({ ticket }) => {
               </div>
             </div>
 
-            {/* Countdown */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
-                Departs in
+            {/* Countdown Component */}
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800/80 p-6 transition-colors">
+              <h2 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">
+                Departs In
               </h2>
               {timeLeft ? (
                 <div className="grid grid-cols-4 gap-3">
                   {countdownUnits.map((unit) => (
                     <div
                       key={unit.label}
-                      className="flex flex-col items-center justify-center bg-gradient-to-b from-[#6ac045]/10 to-[#6ac045]/5 border border-[#6ac045]/20 rounded-xl py-4"
+                      className="flex flex-col items-center justify-center bg-[#6ac045]/5 dark:bg-[#6ac045]/10 border border-[#6ac045]/15 dark:border-[#6ac045]/20 rounded-xl py-4"
                     >
-                      <span className="text-2xl sm:text-3xl font-bold text-[#6ac045] tabular-nums">
+                      <span className="text-2xl sm:text-3xl font-extrabold text-[#6ac045] dark:text-[#7ae053] tabular-nums">
                         {String(unit.value).padStart(2, "0")}
                       </span>
-                      <span className="text-[11px] uppercase tracking-wide text-gray-500 mt-1">
+                      <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500 mt-1">
                         {unit.label}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="bg-red-50 border border-red-100 text-red-600 text-sm font-medium px-4 py-3 rounded-xl">
+                <div className="bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/40 text-red-600 dark:text-red-400 text-sm font-semibold px-4 py-3 rounded-xl">
                   Departure time has passed
                 </div>
               )}
             </div>
 
-            {/* Perks */}
+            {/* Perks / Amenities */}
             {perks?.length > 0 && (
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+              <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800/80 p-6 transition-colors">
+                <h2 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">
                   Amenities
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   {perks.map((perk, idx) => (
                     <span
                       key={idx}
-                      className="bg-[#6ac045]/10 text-[#3f7a23] text-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium"
+                      className="bg-[#6ac045]/10 dark:bg-[#6ac045]/20 text-[#3f7a23] dark:text-[#8be065] text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold border border-[#6ac045]/10 dark:border-transparent"
                     >
-                      <Tag size={14} />
+                      <Tag size={13} />
                       {perk}
                     </span>
                   ))}
@@ -291,22 +298,28 @@ const TicketDetails = ({ ticket }) => {
               </div>
             )}
 
-            {/* Vendor */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
-                Operated by
+            {/* Vendor Details */}
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800/80 p-6 transition-colors">
+              <h2 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-4">
+                Operated By
               </h2>
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#6ac045]/15 flex items-center justify-center text-[#3f7a23] font-semibold">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-full bg-[#6ac045]/15 dark:bg-[#6ac045]/20 flex items-center justify-center text-[#3f7a23] dark:text-[#8be065] font-bold text-lg">
                   {vendorName?.charAt(0) ?? "V"}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
-                    <User size={14} className="text-gray-400" />
+                  <p className="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                    <User
+                      size={14}
+                      className="text-gray-400 dark:text-gray-500"
+                    />
                     {vendorName}
                   </p>
-                  <p className="text-sm text-gray-500 flex items-center gap-1.5 mt-0.5">
-                    <Mail size={14} className="text-gray-400" />
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1.5 mt-1">
+                    <Mail
+                      size={14}
+                      className="text-gray-400 dark:text-gray-500"
+                    />
                     {vendorEmail}
                   </p>
                 </div>
@@ -314,40 +327,37 @@ const TicketDetails = ({ ticket }) => {
             </div>
           </div>
 
-          {/* RIGHT — sticky booking panel */}
+          {/* RIGHT — Sticky Booking Panel */}
           <div className="lg:col-span-1">
-            <div className="lg:sticky lg:top-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+            <div className="lg:sticky lg:top-6 bg-white dark:bg-gray-900 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800/80 p-6 space-y-5 transition-colors">
               <div>
-                <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">
+                <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">
                   Price per ticket
                 </p>
-                <p className="text-3xl font-bold text-[#6ac045]">
+                <p className="text-3xl font-extrabold text-[#6ac045] dark:text-[#7ae053]">
                   ৳{price}
-                  <span className="text-sm font-normal text-gray-500">
-                    {" "}
+                  <span className="text-xs font-normal text-gray-400 dark:text-gray-500 ml-1">
                     / unit
                   </span>
                 </p>
               </div>
 
-              <div className="flex items-center justify-between text-sm border-t border-gray-100 pt-4">
-                <span className="flex items-center gap-1.5 text-gray-600">
+              <div className="flex items-center justify-between text-sm border-t border-gray-100 dark:border-gray-800/80 pt-4">
+                <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 font-medium">
                   <Layers size={14} />
                   Availability
                 </span>
                 <span
-                  className={`font-semibold ${isSoldOut ? "text-red-500" : "text-gray-800"}`}
+                  className={`font-bold ${isSoldOut ? "text-red-500" : "text-gray-800 dark:text-gray-200"}`}
                 >
                   {isSoldOut ? "Sold out" : `${availableQty} tickets`}
                 </span>
               </div>
 
               <button
-                onClick={() => {
-                  booknow();
-                }}
+                onClick={booknow}
                 disabled={isBookDisabled}
-                className="w-full bg-[#6ac045] hover:bg-[#5aa838] text-white py-3 rounded-xl text-sm font-semibold transition-colors disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="w-full bg-[#6ac045] hover:bg-[#5aa838] dark:bg-[#6ac045] dark:hover:bg-[#5aa838] text-white py-3 rounded-xl text-sm font-bold shadow-md transition-all duration-200 disabled:bg-gray-200 dark:disabled:bg-gray-800 disabled:text-gray-400 dark:disabled:text-gray-600 disabled:cursor-not-allowed disabled:shadow-none"
               >
                 {isDeparted
                   ? "Departure passed"
@@ -357,7 +367,7 @@ const TicketDetails = ({ ticket }) => {
               </button>
 
               {!isBookDisabled && (
-                <p className="text-xs text-gray-400 text-center">
+                <p className="text-[11px] text-gray-400 dark:text-gray-500 text-center font-medium">
                   Booking will be marked as pending until confirmed
                 </p>
               )}
@@ -368,46 +378,49 @@ const TicketDetails = ({ ticket }) => {
 
       {/* Booking Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md p-6 relative border border-transparent dark:border-gray-800 animate-in fade-in zoom-in-95 duration-200 text-gray-800 dark:text-gray-100">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-full transition-colors"
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 p-1.5 rounded-full transition-colors"
             >
               <X size={18} />
             </button>
 
             {success ? (
               <div className="py-10 text-center">
-                <div className="w-14 h-14 bg-[#6ac045]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle2 size={28} className="text-[#6ac045]" />
+                <div className="w-14 h-14 bg-[#6ac045]/10 dark:bg-[#6ac045]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle2
+                    size={28}
+                    className="text-[#6ac045] dark:text-[#7ae053]"
+                  />
                 </div>
-                <p className="text-gray-800 text-lg font-semibold">
-                  Booking submitted
+                <p className="text-gray-800 dark:text-gray-200 text-lg font-bold">
+                  Booking Submitted
                 </p>
-                <p className="text-sm text-gray-500 mt-1">
+                <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
                   Status: Pending confirmation
                 </p>
               </div>
             ) : (
               <>
-                <h2 className="text-lg font-semibold text-gray-800 mb-1">
+                <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1">
                   Book this ticket
                 </h2>
-                <p className="text-sm text-gray-500 mb-5 line-clamp-1">
+                <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 mb-5 line-clamp-1">
                   {title}
                 </p>
 
                 <form onSubmit={handleBookSubmit} className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
                       Quantity
                     </label>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => adjustQty(-1)}
-                        className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                        className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                       >
                         <Minus size={16} />
                       </button>
@@ -420,27 +433,31 @@ const TicketDetails = ({ ticket }) => {
                           setError("");
                           setBookQty(e.target.value);
                         }}
-                        className="flex-1 text-center border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#6ac045]"
+                        className="flex-1 text-center bg-gray-50 dark:bg-gray-800/50 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2.5 font-bold focus:outline-none focus:ring-2 focus:ring-[#6ac045] transition"
                       />
                       <button
                         type="button"
                         onClick={() => adjustQty(1)}
-                        className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                        className="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                       >
                         <Plus size={16} />
                       </button>
                     </div>
-                    <p className="text-xs text-gray-400 mt-2">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 font-medium">
                       Max available: {availableQty}
                     </p>
                     {error && (
-                      <p className="text-xs text-red-500 mt-1">{error}</p>
+                      <p className="text-xs font-semibold text-red-500 dark:text-red-400 mt-1">
+                        {error}
+                      </p>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-sm bg-gray-50 rounded-xl px-4 py-3">
-                    <span className="text-gray-600">Total amount</span>
-                    <span className="font-bold text-gray-800 text-base">
+                  <div className="flex items-center justify-between text-sm bg-gray-50 dark:bg-gray-800/40 rounded-xl px-4 py-3 border border-transparent dark:border-gray-800">
+                    <span className="text-gray-500 dark:text-gray-400 font-medium">
+                      Total Amount
+                    </span>
+                    <span className="font-extrabold text-gray-800 dark:text-gray-200 text-lg">
                       ৳{(Number(price) * Number(bookQty || 0)).toFixed(0)}
                     </span>
                   </div>
@@ -448,9 +465,9 @@ const TicketDetails = ({ ticket }) => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-[#6ac045] hover:bg-[#5aa838] text-white py-3 rounded-xl text-sm font-semibold transition-colors disabled:opacity-60"
+                    className="w-full bg-[#6ac045] hover:bg-[#5aa838] text-white py-3 rounded-xl text-sm font-bold transition-colors shadow-md disabled:opacity-60"
                   >
-                    {isSubmitting ? "Booking..." : "Confirm booking"}
+                    {isSubmitting ? "Booking..." : "Confirm Booking"}
                   </button>
                 </form>
               </>

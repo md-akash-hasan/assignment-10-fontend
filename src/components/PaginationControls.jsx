@@ -34,11 +34,11 @@ const PaginationControls = ({ currentPage, totalPages }) => {
 
   return (
     <div className="flex items-center justify-center gap-1 my-8">
-      {/* Previous */}
+      {/* Previous Button */}
       <button
         onClick={() => handlePage(page - 1)}
         disabled={page === 1}
-        className="px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-40 disabled:hover:bg-transparent dark:disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         ← Previous
       </button>
@@ -46,7 +46,10 @@ const PaginationControls = ({ currentPage, totalPages }) => {
       {/* Page Numbers */}
       {getPageNumbers().map((p, i) =>
         p === "ellipsis" ? (
-          <span key={`ellipsis-${i}`} className="px-2 text-gray-400">
+          <span
+            key={`ellipsis-${i}`}
+            className="px-2 text-gray-400 dark:text-gray-600"
+          >
             ...
           </span>
         ) : (
@@ -55,8 +58,8 @@ const PaginationControls = ({ currentPage, totalPages }) => {
             onClick={() => handlePage(p)}
             className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors border ${
               p === page
-                ? "bg-[#6ac045] text-white border-[#6ac045]"
-                : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                ? "bg-[#6ac045] text-white border-[#6ac045] dark:bg-[#6ac045] dark:border-[#6ac045]"
+                : "border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800"
             }`}
           >
             {p}
@@ -64,11 +67,11 @@ const PaginationControls = ({ currentPage, totalPages }) => {
         ),
       )}
 
-      {/* Next */}
+      {/* Next Button */}
       <button
         onClick={() => handlePage(page + 1)}
         disabled={page === totalPages}
-        className="px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-40 disabled:hover:bg-transparent dark:disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
       >
         Next →
       </button>

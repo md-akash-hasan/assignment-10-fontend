@@ -5,12 +5,11 @@ import Title from "@/components/dashbordcontent/Title";
 import PopularDestinations from "@/components/PopularDestinations";
 import TicketCart from "@/components/TicketCart";
 import TravelSection from "@/components/TravelSection";
-import Getapi from "@/lib/Getapi";
-import Image from "next/image";
+import NormalUserGetApi from "@/lib/NormalUserGetApi";
 
 export default async function Home() {
-  let res = await Getapi(`/api/allticketss`);
-  let adbatice = await Getapi(`/api/allticketss/adbatice/ticket`);
+  let res = await NormalUserGetApi(`/api/allticketss`);
+  let adbatice = await NormalUserGetApi(`/api/allticketss/adbatice/ticket`);
   // console.log(res);
   return (
     <div>

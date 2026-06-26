@@ -6,9 +6,12 @@ import { UpdateTicketModal } from "./UpdateTicketModal";
 import { DeleteAddTicket } from "./DeleteAddTickets";
 
 const statusStyles = {
-  pending: "bg-amber-100 text-amber-700 border-amber-300",
-  approved: "bg-emerald-100 text-emerald-700 border-emerald-300",
-  rejected: "bg-rose-100 text-rose-700 border-rose-300",
+  pending:
+    "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/50",
+  approved:
+    "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/50",
+  rejected:
+    "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50",
 };
 
 const getCountdown = (target, now) => {
@@ -57,8 +60,9 @@ const TTicket = ({ ticket, user }) => {
   const countdown = departureDate ? getCountdown(departureDate, now) : null;
 
   return (
-    <div className="group border border-gray-200 rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-lg transition-shadow duration-200 flex flex-col">
-      <div className="relative h-44 w-full bg-gray-100">
+    <div className="group border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full text-gray-800 dark:text-gray-100">
+      {/* Ticket Thumbnail Frame */}
+      <div className="relative h-44 w-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
         {image ? (
           <img
             src={image}
@@ -66,42 +70,44 @@ const TTicket = ({ ticket, user }) => {
             className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-gray-300">
+          <div className="h-full w-full flex items-center justify-center text-gray-300 dark:text-gray-600">
             <Ticket size={36} />
           </div>
         )}
 
+        {/* Floating Status Badge */}
         <span
-          className={`absolute top-3 right-3 text-xs font-medium px-2.5 py-1 rounded-full border capitalize backdrop-blur-sm bg-opacity-90 ${badge}`}
+          className={`absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full border capitalize backdrop-blur-sm bg-opacity-95 shadow-sm ${badge}`}
         >
           {status}
         </span>
       </div>
 
-      <div className="p-4 flex flex-col gap-3 flex-1 ">
+      {/* Meta Content Area */}
+      <div className="p-4 flex flex-col gap-3.5 flex-1">
+        {/* Title Block */}
         <div>
-          <h3 className="font-semibold text-lg text-gray-900 leading-tight line-clamp-1">
+          <h3 className="font-bold text-lg text-gray-900 dark:text-gray-50 leading-snug line-clamp-1 group-hover:text-[#6ac045] dark:group-hover:text-[#7ae053] transition-colors">
             {title}
           </h3>
-          <div className="flex items-center gap-1.5 text-sm text-gray-500 mt-1">
-            <MapPin size={14} className="shrink-0" />
-            <span className="truncate">
+          <div className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <MapPin size={14} className="shrink-0 text-[#6ac045]" />
+            <span className="font-medium truncate">
               {from} → {to}
             </span>
           </div>
         </div>
 
-        <div className="flex gap-2  justify-between">
-          <div className="flex items-center gap-2 flex-wrap ">
-            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
-              {transportType}
-            </span>
-          </div>
+        {/* Transport Badge & Departure Information */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800/50 rounded-xl p-2.5">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/40 capitalize">
+            {transportType}
+          </span>
 
           {departureDate && (
-            <div className="flex flex-col gap-1 bg-gray-50 rounded-lg px-10 py-2">
-              <span className="flex items-center gap-1.5 text-xs text-gray-600">
-                <Calendar size={13} className="shrink-0" />
+            <div className="flex flex-col items-end text-right">
+              <span className="flex items-center gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                <Calendar size={12} className="shrink-0 text-gray-400" />
                 {new Date(departureDate).toLocaleString("en-US", {
                   day: "numeric",
                   month: "short",
@@ -112,15 +118,15 @@ const TTicket = ({ ticket, user }) => {
               </span>
               {countdown && (
                 <span
-                  className={`flex items-center gap-1.5 text-xs font-medium ${
+                  className={`flex items-center gap-1 text-[11px] font-bold mt-0.5 ${
                     countdown.expired
-                      ? "text-gray-400"
+                      ? "text-gray-400 dark:text-gray-500"
                       : countdown.urgent
-                        ? "text-rose-600"
-                        : "text-indigo-600"
+                        ? "text-rose-600 dark:text-rose-400 animate-pulse"
+                        : "text-[#6ac045] dark:text-[#7ae053]"
                   }`}
                 >
-                  <Clock size={13} className="shrink-0" />
+                  <Clock size={11} className="shrink-0" />
                   {countdown.label}
                 </span>
               )}
@@ -128,13 +134,14 @@ const TTicket = ({ ticket, user }) => {
           )}
         </div>
 
+        {/* Perks Section */}
         <div className="flex-1">
           {perks?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 ">
+            <div className="flex flex-wrap gap-1.5">
               {perks.map((perk, i) => (
                 <span
                   key={i}
-                  className="text-[11px] text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full"
+                  className="text-[10px] font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700/60 px-2 py-0.5 rounded-md"
                 >
                   {perk}
                 </span>
@@ -143,42 +150,28 @@ const TTicket = ({ ticket, user }) => {
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-xl font-semibold text-gray-900 flex gap-0.5 items-center">
-            <FaDollarSign size={16} /> {price}
+        {/* Pricing & Stock Grid */}
+        <div className="flex items-center justify-between pt-1 border-t border-gray-100 dark:border-gray-800/60">
+          <span className="text-xl font-black text-gray-900 dark:text-gray-50 flex gap-0.5 items-center">
+            <FaDollarSign
+              size={15}
+              className="text-gray-400 dark:text-gray-500"
+            />
+            {price}
           </span>
-          <span className="text-xs text-gray-500">
-            {present_quantity}/{quantity} left
+          <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+            {present_quantity} / {quantity} left
           </span>
         </div>
 
-        {/* <div className="border-t border-gray-100 pt-3 mt-1">
-          <p className="text-xs text-gray-400 truncate">
-            {vendorName} · {vendorEmail}
-          </p>
-        </div> */}
-
+        {/* Action Panel Button Triggers */}
         <div className="flex gap-2 mt-1">
-          {/* <button
-            disabled={isRejected}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed disabled:active:scale-100"
-          >
-            <Pencil size={15} />
-            Update
-          </button> */}
           <UpdateTicketModal
             ticket={ticket}
             user={user}
             isRejected={isRejected}
           />
           <DeleteAddTicket ticket={ticket} user={user} />
-          {/* <button
-            disabled={isRejected}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 active:scale-[0.98] transition disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed disabled:active:scale-100"
-          >
-            <Trash2 size={15} />
-            Delete
-          </button> */}
         </div>
       </div>
     </div>

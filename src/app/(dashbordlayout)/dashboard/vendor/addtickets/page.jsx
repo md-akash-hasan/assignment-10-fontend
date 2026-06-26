@@ -21,11 +21,8 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "react-toastify";
 import { uploadImage } from "@/components/uploadImage";
-// import mutationApi from "@/lib/miyotationapi";
-import { redirect } from "next/navigation";
 import GetClientToken from "@/lib/GetClientToken";
 import MMiyotationApiClient from "@/lib/MMiyotationApiClient";
-// import Getapi from "@/lib/Getapi";
 
 const PERKS = [
   "AC",
@@ -45,21 +42,22 @@ const TRANSPORT_TYPES = [
   { value: "launch", label: "Launch", icon: FaShip },
 ];
 
-// ✅ সব input এ একই class
+// ✅ Light & Dark Mode Compatible Classes
 const inputClass =
-  "w-full bg-white text-gray-800 placeholder-gray-400 border border-gray-300 rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-[#6ac045] focus:ring-1 focus:ring-[#6ac045] transition";
+  "w-full bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-gray-700 rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-[#6ac045] dark:focus:border-[#6ac045] focus:ring-1 focus:ring-[#6ac045] transition duration-200";
 
-// ✅ সব label এ একই class
-const labelClass = "text-sm font-semibold mb-1 block text-gray-700";
+const labelClass =
+  "text-sm font-semibold mb-1 block text-gray-700 dark:text-gray-300";
 
-// ✅ সব icon এ একই class
-const iconClass = "absolute left-3 top-1/2 -translate-y-1/2 text-gray-400";
+const iconClass =
+  "absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500";
 
 const AddTickets = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const fraud = user?.fraute;
   const router = useRouter();
+
   const [ticketFile, setTicketFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [dragOver, setDragOver] = useState(false);
@@ -70,7 +68,7 @@ const AddTickets = () => {
   const fileInputRef = useRef(null);
 
   const handleFileChange = (file) => {
-    if (!file.type.startsWith("image/")) return;
+    if (!file?.type.startsWith("image/")) return;
     setTicketFile(file);
     setPreview(URL.createObjectURL(file));
     setImageError("");
@@ -99,21 +97,23 @@ const AddTickets = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    let counts = await GetClientToken(`/api/allticketsemails/${user?.email}`);
-    console.log(counts.count);
 
-    if (counts.count > 3 && user?.ispremium == "free") {
-      toast.error("Your free limit is over! Upgrade to Premium.");
-      return;
-    }
-
-    if (!ticketFile) {
-      setImageError("Ticket image is required");
-      return;
-    }
-
-    setLoading(true);
     try {
+      setLoading(true);
+      let counts = await GetClientToken(`/api/allticketsemails/${user?.email}`);
+
+      if (counts?.count > 3 && user?.ispremium === "free") {
+        toast.error("Your free limit is over! Upgrade to Premium.");
+        setLoading(false);
+        return;
+      }
+
+      if (!ticketFile) {
+        setImageError("Ticket image is required");
+        setLoading(false);
+        return;
+      }
+
       const imageUrl = await uploadImage(ticketFile);
 
       const formData = {
@@ -142,8 +142,7 @@ const AddTickets = () => {
 
       if (information?.acknowledged) {
         toast.success("Ticket added successfully!");
-        router.push("/dashboard/vendor/myaddedticket"); // ← এখানে পরিবর্তন
-        // router.replace(...) ও ব্যবহার করতে পারেন যদি back করতে না চান
+        router.push("/dashboard/vendor/myaddedticket");
       } else {
         toast.error("Failed to add ticket. Please try again.");
       }
@@ -156,30 +155,31 @@ const AddTickets = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-10">
-      <div className="w-full mx-5  bg-white rounded-2xl p-8 shadow-xl border border-gray-200">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-4 py-10 transition-colors duration-300">
+      <div className="w-full  mx-auto bg-white dark:bg-gray-900 rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200 dark:border-gray-800 transition-colors">
         {/* Header */}
         <div className="mb-6">
           <Link href="/">
             <div className="flex justify-center items-center gap-2 mb-2">
               <Image
-                height={50}
-                width={50}
+                height={40}
+                width={40}
                 loading="eager"
                 src="/logo.png"
                 alt="logo"
+                className="w-10 h-10 object-contain"
               />
-              <p className="font-bold bg-[radial-gradient(circle,_#008cff,_#ff2600)] bg-clip-text text-transparent">
+              <p className="font-extrabold text-xl bg-[radial-gradient(circle,_#008cff,_#ff2600)] bg-clip-text text-transparent">
                 TravelHub
               </p>
             </div>
           </Link>
-          <p className="text-sm text-center text-gray-400">
+          <p className="text-xs sm:text-sm text-center text-gray-400 dark:text-gray-500">
             Fill in the details below to list a new ticket.
           </p>
         </div>
 
-        <Form className="flex flex-col gap-5" onSubmit={onSubmit}>
+        <Form className="flex flex-col gap-4" onSubmit={onSubmit}>
           {/* Ticket Title */}
           <TextField isRequired name="title" type="text">
             <Label className={labelClass}>Ticket Title</Label>
@@ -192,11 +192,11 @@ const AddTickets = () => {
                 className={inputClass}
               />
             </div>
-            <FieldError className="text-red-400 text-xs mt-1" />
+            <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
           </TextField>
 
           {/* From / To */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <TextField isRequired name="from" type="text">
               <Label className={labelClass}>From</Label>
               <div className="relative">
@@ -205,7 +205,7 @@ const AddTickets = () => {
                 </span>
                 <Input placeholder="Dhaka" className={inputClass} />
               </div>
-              <FieldError className="text-red-400 text-xs mt-1" />
+              <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
             </TextField>
 
             <TextField isRequired name="to" type="text">
@@ -216,24 +216,24 @@ const AddTickets = () => {
                 </span>
                 <Input placeholder="Cox's Bazar" className={inputClass} />
               </div>
-              <FieldError className="text-red-400 text-xs mt-1" />
+              <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
             </TextField>
           </div>
 
           {/* Transport Type */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <label className={labelClass}>Transport Type</label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {TRANSPORT_TYPES.map(({ value, label, icon: Icon }) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setTransport(value)}
-                  className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 text-xs font-medium transition-all duration-200
+                  className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border-2 text-xs font-semibold transition-all duration-200
                     ${
                       transport === value
                         ? "border-[#6ac045] bg-[#6ac045]/10 text-[#6ac045]"
-                        : "border-gray-200 bg-gray-50 text-gray-500 hover:border-[#6ac045]/50"
+                        : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 hover:border-[#6ac045]/50"
                     }`}
                 >
                   <Icon size={18} />
@@ -244,7 +244,7 @@ const AddTickets = () => {
           </div>
 
           {/* Price / Quantity */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <TextField isRequired name="price" type="number">
               <Label className={labelClass}>Price (per unit)</Label>
               <div className="relative">
@@ -253,7 +253,7 @@ const AddTickets = () => {
                 </span>
                 <Input placeholder="500" className={inputClass} />
               </div>
-              <FieldError className="text-red-400 text-xs mt-1" />
+              <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
             </TextField>
 
             <TextField isRequired name="quantity" type="number">
@@ -264,7 +264,7 @@ const AddTickets = () => {
                 </span>
                 <Input placeholder="50" className={inputClass} />
               </div>
-              <FieldError className="text-red-400 text-xs mt-1" />
+              <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
             </TextField>
           </div>
 
@@ -277,23 +277,23 @@ const AddTickets = () => {
               </span>
               <Input className={inputClass} />
             </div>
-            <FieldError className="text-red-400 text-xs mt-1" />
+            <FieldError className="text-red-500 dark:text-red-400 text-xs mt-1" />
           </TextField>
 
           {/* Perks */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <label className={labelClass}>Perks</label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {PERKS.map((perk) => (
                 <button
                   key={perk}
                   type="button"
                   onClick={() => togglePerk(perk)}
-                  className={`py-2 px-2 rounded-xl border-2 text-xs font-medium transition-all duration-200
+                  className={`py-2 px-2 rounded-xl border-2 text-xs font-semibold transition-all duration-200
                     ${
                       selectedPerks.includes(perk)
                         ? "border-[#6ac045] bg-[#6ac045]/10 text-[#6ac045]"
-                        : "border-gray-200 bg-gray-50 text-gray-500 hover:border-[#6ac045]/50"
+                        : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 hover:border-[#6ac045]/50"
                     }`}
                 >
                   {perk}
@@ -318,8 +318,8 @@ const AddTickets = () => {
                   dragOver
                     ? "border-[#6ac045] bg-[#6ac045]/10"
                     : preview
-                      ? "border-[#6ac045]/40 bg-gray-50"
-                      : "border-gray-300 bg-gray-50 hover:border-[#6ac045]/60"
+                      ? "border-[#6ac045]/40 bg-gray-50 dark:bg-gray-800/20"
+                      : "border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/30 hover:border-[#6ac045]/60"
                 }`}
             >
               {preview ? (
@@ -330,43 +330,43 @@ const AddTickets = () => {
                     className="w-14 h-14 rounded-xl object-cover border-2 border-[#6ac045]/50 flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-700 truncate">
+                    <p className="text-sm font-medium text-gray-700 dark:text-gray-200 truncate">
                       {ticketFile?.name}
                     </p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                       {ticketFile
                         ? (ticketFile.size / 1024).toFixed(1) + " KB"
                         : ""}
                     </p>
-                    <p className="text-xs text-[#6ac045] mt-1">
+                    <p className="text-xs text-[#6ac045] mt-1 font-medium">
                       Click to change
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={removeFile}
-                    className="p-1.5 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition flex-shrink-0"
+                    className="p-1.5 rounded-lg bg-red-500/10 text-red-500 dark:text-red-400 hover:bg-red-500/20 transition flex-shrink-0"
                   >
                     <LuX size={14} />
                   </button>
                 </div>
               ) : (
-                <>
-                  <div className="p-3 rounded-full bg-[#6ac045]/10 text-[#6ac045]">
+                <div className="flex flex-col items-center">
+                  <div className="p-3 rounded-full bg-[#6ac045]/10 text-[#6ac045] mb-2">
                     <FiUploadCloud size={22} />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm text-gray-600">
-                      <span className="text-[#6ac045] font-medium">
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      <span className="text-[#6ac045] font-semibold">
                         Click to upload
                       </span>{" "}
                       or drag & drop
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                       PNG, JPG, WEBP up to 5MB
                     </p>
                   </div>
-                </>
+                </div>
               )}
               <input
                 ref={fileInputRef}
@@ -380,12 +380,14 @@ const AddTickets = () => {
               />
             </div>
             {imageError && (
-              <p className="text-red-400 text-xs mt-1">{imageError}</p>
+              <p className="text-red-500 dark:text-red-400 text-xs mt-1">
+                {imageError}
+              </p>
             )}
           </div>
 
           {/* Vendor Info readonly */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
               <label className={labelClass}>Vendor Name</label>
               <div className="relative">
@@ -395,7 +397,7 @@ const AddTickets = () => {
                 <input
                   readOnly
                   value={user?.name ?? ""}
-                  className="w-full bg-gray-100 text-gray-400 border border-gray-200 rounded-xl pl-9 pr-4 py-3 text-sm cursor-not-allowed"
+                  className="w-full bg-gray-100 dark:bg-gray-800/80 text-gray-400 dark:text-gray-500 border border-gray-200 dark:border-gray-800 rounded-xl pl-9 pr-4 py-3 text-sm cursor-not-allowed"
                 />
               </div>
             </div>
@@ -408,19 +410,23 @@ const AddTickets = () => {
                 <input
                   readOnly
                   value={user?.email ?? ""}
-                  className="w-full bg-gray-100 text-gray-400 border border-gray-200 rounded-xl pl-9 pr-4 py-3 text-sm cursor-not-allowed"
+                  className="w-full bg-gray-100 dark:bg-gray-800/80 text-gray-400 dark:text-gray-500 border border-gray-200 dark:border-gray-800 rounded-xl pl-9 pr-4 py-3 text-sm cursor-not-allowed"
                 />
               </div>
             </div>
           </div>
 
-          {/* Submit */}
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading || fraud}
-            className="w-full mt-1 py-3 rounded-xl font-semibold text-white text-sm bg-[#6ac045] hover:bg-[#5aa838] transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full mt-2 py-3 rounded-xl font-bold text-white text-sm bg-[#6ac045] hover:bg-[#5aa838] active:scale-[0.99] transition-all duration-200 shadow-lg shadow-green-500/10 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
           >
-            {fraud ? "You are Fraud" : loading ? "Adding..." : "Add Ticket"}
+            {fraud
+              ? "You are Restricted (Fraud)"
+              : loading
+                ? "Adding Ticket..."
+                : "Add Ticket"}
           </button>
         </Form>
       </div>

@@ -3,6 +3,7 @@ import PaginationControls from "@/components/PaginationControls";
 import SearchFilter from "@/components/SearchFilter";
 import TicketCart from "@/components/TicketCart";
 import Getapi from "@/lib/Getapi";
+import NormalUserGetApi from "@/lib/NormalUserGetApi";
 import { Suspense } from "react";
 
 const TicketsPage = async ({ searchParams }) => {
@@ -20,7 +21,17 @@ const TicketsPage = async ({ searchParams }) => {
   if (transportType) query.set("transportType", transportType);
   if (sort) query.set("sort", sort);
 
-  let res = await Getapi(`/api/allticketss/ticket?${query.toString()}`);
+  // let res = await Getapi(`/api/allticketss/ticket?${query.toString()}`);
+
+  // const reselt = await fetch(
+  //   `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/allticketss/ticket?${query.toString()}`,
+  // );
+  // const res = await reselt.json();
+  // console.log(res);
+  let res = await NormalUserGetApi(
+    `/api/allticketss/ticket?${query.toString()}`,
+  );
+
   console.log("totalpages:", res.totalpages); // ← এটা add করো temporarily
   return (
     <div>
