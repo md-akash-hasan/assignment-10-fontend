@@ -5,7 +5,7 @@ import { authClient } from "@/lib/auth-client";
 import { Avatar, Button, Dropdown, Label } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { CgProfile } from "react-icons/cg";
@@ -14,8 +14,8 @@ import { SiGnuprivacyguard } from "react-icons/si";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 const NavBarPage = () => {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
   //   const user = {
@@ -30,6 +30,7 @@ const NavBarPage = () => {
 
   const handleSignOut = async () => {
     await authClient.signOut();
+    router.push("/auth/login");
   };
   let path = usePathname();
   // console.log(path);
@@ -115,6 +116,7 @@ const NavBarPage = () => {
               </div>
             </Link>
           </div>
+          {/* laptop divice */}
           <ul className="hidden items-center gap-4 md:flex">{Li}</ul>
           {!user && (
             <div className="hidden items-center gap-4 md:flex text-[14px]">
@@ -210,6 +212,86 @@ const NavBarPage = () => {
         {isMenuOpen && (
           <div className="border-t border-separator md:hidden">
             <ul className="flex flex-col gap-2 p-4">{Li}</ul>
+
+            {!user && (
+              <div className="flex flex-col items-start ml-4 gap-4 text-[14px]">
+                <Link
+                  href="/auth/login"
+                  className="flex justify-center items-center gap-1"
+                >
+                  Login <MdLockPerson />
+                </Link>
+                <Link
+                  href="/auth/singup"
+                  className="flex justify-center items-center gap-1 text-white bg-[#6ac045] px-4 py-[3px] rounded"
+                >
+                  SingUp <SiGnuprivacyguard />
+                </Link>
+              </div>
+            )}
+
+            {user && (
+              <div className="flex items-center gap-2 ml-4">
+                <div className="flex items-center gap-4">
+                  <Dropdown>
+                    <Dropdown.Trigger className="rounded-full">
+                      <Avatar size="sm" aria-label="Menu">
+                        <Avatar.Image
+                          referrerPolicy="no-referrer"
+                          alt="John Doe"
+                          src={user?.profileImage}
+                        />
+                        <Avatar.Fallback>{user.name.charAt(0)}</Avatar.Fallback>
+                      </Avatar>
+                    </Dropdown.Trigger>
+                    <Dropdown.Popover>
+                      <div className="px-3 pt-3 pb-1">
+                        <div className="flex items-center gap-2">
+                          <Avatar size="sm">
+                            <Avatar.Image
+                              alt={user?.name}
+                              src={user?.profileImage}
+                            />
+                            <Avatar.Fallback delayMs={600}>JD</Avatar.Fallback>
+                          </Avatar>
+                          <div className="flex flex-col gap-0">
+                            <p className="text-sm leading-5 font-medium">
+                              {user?.name}
+                            </p>
+                            <p className="text-xs leading-none text-muted">
+                              {user?.email}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <Dropdown.Menu
+                        onAction={(key) => console.log(`Selected: ${key}`)}
+                      >
+                        <Dropdown.Item id="copy-link" textValue="Copy link">
+                          <Link
+                            className="flex items-center gap-2"
+                            href={`/dashboard/${user?.role}`}
+                          >
+                            <MdDashboard />
+                            <Label>My Profile</Label>
+                          </Link>
+                        </Dropdown.Item>
+
+                        <Dropdown.Item
+                          id="delete-file"
+                          textValue="Delete file"
+                          variant="danger"
+                          onClick={handleSignOut}
+                        >
+                          <BiLogOut />
+                          <Label>Logout</Label>
+                        </Dropdown.Item>
+                      </Dropdown.Menu>
+                    </Dropdown.Popover>
+                  </Dropdown>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </nav>

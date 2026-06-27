@@ -9,6 +9,7 @@ const premiumPage = async () => {
   });
   let user = session?.user;
 
+  console.log(user);
   return (
     <div>{user?.ispremium === "pro" ? <Okprimium /> : <Getpremium />}</div>
   );

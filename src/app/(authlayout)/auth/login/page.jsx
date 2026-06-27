@@ -192,7 +192,7 @@ const LoginPage = () => {
         <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
           Don't have an account?{" "}
           <a
-            href="/auth/signup"
+            href="/auth/singup"
             className="text-pink-500 dark:text-pink-400 hover:underline font-bold transition"
           >
             Sign Up

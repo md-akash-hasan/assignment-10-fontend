@@ -1,6 +1,7 @@
 import React from "react";
 import { LuPanelLeftOpen } from "react-icons/lu";
 import NavProfile from "./NavProfile";
+import { ThemeSwitch } from "../ThemeSwitch";
 
 const DashbordNav = () => {
   return (
@@ -28,6 +29,7 @@ const DashbordNav = () => {
           </label>
 
           {/* <NavProfile /> */}
+          <ThemeSwitch />
         </div>
       </div>
     </nav>
