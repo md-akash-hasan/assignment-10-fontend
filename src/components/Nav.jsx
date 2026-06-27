@@ -69,8 +69,8 @@ const NavBarPage = () => {
       </div> */}
 
       <nav className="sticky top-0 z-40 w-full border-b border-separator bg-background/70 backdrop-blur-lg">
-        <header className="mx-auto flex h-16 max-w-7xl items-center justify-between px-2">
-          <div className="flex items-center gap-4">
+        <header className="mx-auto flex h-16 max-w-7xl items-center justify-between px-2 ">
+          <div className="flex items-center gap-4 ">
             <button
               className="md:hidden"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -102,7 +102,7 @@ const NavBarPage = () => {
               </svg>
             </button>
             <Link href={"/"}>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 ">
                 <Image
                   height={60}
                   width={60}
@@ -115,6 +115,9 @@ const NavBarPage = () => {
                 </p>
               </div>
             </Link>
+          </div>
+          <div className="md:hidden">
+            <ThemeSwitch />
           </div>
           {/* laptop divice */}
           <ul className="hidden items-center gap-4 md:flex">{Li}</ul>
@@ -211,7 +214,7 @@ const NavBarPage = () => {
           )}
         </header>
         {isMenuOpen && (
-          <div className="border-t border-separator md:hidden">
+          <div className="border-t border-separator md:hidden ">
             <ul className="flex flex-col gap-2 p-4">{Li}</ul>
 
             {!user && (
