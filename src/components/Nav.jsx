@@ -141,7 +141,9 @@ const NavBarPage = () => {
 
           {user && (
             <div className="flex items-center gap-2">
-              <ThemeSwitch />
+              <div className="hidden md:flex">
+                <ThemeSwitch />
+              </div>
               <div className="hidden items-center gap-4 md:flex">
                 <Dropdown>
                   <Dropdown.Trigger className="rounded-full">
