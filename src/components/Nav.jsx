@@ -120,6 +120,7 @@ const NavBarPage = () => {
           <ul className="hidden items-center gap-4 md:flex">{Li}</ul>
           {!user && (
             <div className="hidden items-center gap-4 md:flex text-[14px]">
+              <ThemeSwitch />
               <Link
                 href="/auth/login"
                 className="flex justify-center items-center gap-1"
