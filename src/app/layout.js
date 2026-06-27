@@ -1,8 +1,14 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
 
 import { ToastContainer } from "react-toastify";
 import HeroUiTheming from "@/components/HeroUiTheming";
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,7 +31,7 @@ export default function RootLayout({ children }) {
       //   data-theme="dark" text-foreground
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased `}
+      className={`${poppins.className}  h-full antialiased `}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground ">
         <HeroUiTheming>
